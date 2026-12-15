@@ -9,6 +9,14 @@ export function seoulToday() {
   return ['year', 'month', 'day'].map((key) => units.find((part) => part.type === key).value).join('-');
 }
 
+export function recentMeals(plans, today = seoulToday()) {
+  const cutoff = new Date(today + 'T00:00:00Z');
+  cutoff.setUTCDate(cutoff.getUTCDate() - 6);
+  const first = cutoff.toISOString().slice(0, 10);
+  return plans.filter((plan) => plan.completedAt && plan.date >= first && plan.date <= today)
+    .sort((a, b) => b.date.localeCompare(a.date) || (a.meal === b.meal ? 0 : a.meal === '저녁' ? -1 : 1));
+}
+
 export function createMealPlan({ date, meal, restaurantId, note = '' }) {
   const parsed = typeof date === 'string' && isoDate.test(date) ? new Date(date + 'T00:00:00Z') : null;
   if (!parsed || !Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {

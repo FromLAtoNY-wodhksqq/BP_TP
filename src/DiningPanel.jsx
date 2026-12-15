@@ -105,7 +105,7 @@ function MenuResult({ menu, selected, conditions, onToggle, onChange, onSave }) 
   );
 }
 
-export default function DiningPanel({ open, onClose, onShowPlaces, onSave, onPlans }) {
+export default function DiningPanel({ open, onClose, onShowPlaces, onSave, onPlans, excludedMenus = [], excludeRecent = false, recentReady = false, onExcludeRecent, recommendRequest = 0 }) {
   const [filters, setFilters] = useState(initialConditions);
   const [flow, dispatch] = useReducer(diningFlow, initialDiningFlow);
   const [menuChoices, setMenuChoices] = useState({});
@@ -115,9 +115,12 @@ export default function DiningPanel({ open, onClose, onShowPlaces, onSave, onPla
   const heading = useRef(null);
   const { stage, criteria, traits, selected } = flow;
   const group = traitGroupById.get(flow.active);
-  const conditions = { ...filters, traits };
+  const conditions = { ...filters, traits, excludedMenus };
   const results = stage === 'results' ? searchRestaurants(conditions) : [];
-  const chosenMenu = (place) => menuChoices[place.venueId] ?? place;
+  const chosenMenu = (place) => {
+    const choice = menuChoices[place.venueId];
+    return choice && !excludedMenus.includes(choice.menu) ? choice : place;
+  };
 
   useEffect(() => {
     if (open) heading.current?.focus({ preventScroll: true });
@@ -131,6 +134,14 @@ export default function DiningPanel({ open, onClose, onShowPlaces, onSave, onPla
     }, 340);
     return () => clearTimeout(timer);
   }, [pendingCriterion, open]);
+
+  useEffect(() => {
+    if (recommendRequest) {
+      dispatch({ type: 'criteria' });
+      setMenuChoices({});
+      setPendingCriterion(null);
+    }
+  }, [recommendRequest]);
 
   function toggleCriterion(id) {
     if (pendingCriterion) return;
@@ -166,6 +177,8 @@ export default function DiningPanel({ open, onClose, onShowPlaces, onSave, onPla
           {meals.map((meal) => <button type="button" key={meal} aria-pressed={meal === conditions.meal} onClick={() => patch('meal', meal)}>{meal}</button>)}
         </div>
         <div className="trait-actions">
+          {recentReady && <button type="button" className="recent-exclusion" aria-pressed={excludeRecent}
+            onClick={() => onExcludeRecent(!excludeRecent)}>{excludeRecent ? '최근 7일 메뉴 제외 ✓' : '최근 메뉴 제외'}</button>}
           {stage === 'criteria' && <button type="button" className="motion-toggle" onClick={() => setMotion(!motion)}>{motion ? '움직임 멈춤' : '움직임 켜기'}</button>}
           <button type="button" onClick={() => { setPendingCriterion(null); onPlans(); }}>내 식사 계획</button>
           <button type="button" className="round-close" aria-label="추천 창 닫기" onClick={close}>×</button>
@@ -258,6 +271,13 @@ export default function DiningPanel({ open, onClose, onShowPlaces, onSave, onPla
           </div>
           <footer className="trait-footer">
             <button type="button" className="food-secondary" onClick={() => dispatch({ type: 'details' })}>← 세부 특성</button>
+            <button type="button" className="food-secondary random-choice" disabled={!selected.length}
+              onClick={() => {
+                const candidates = results.filter((place) => selected.includes(place.venueId)).map(chosenMenu);
+                const random = new Uint32Array(1);
+                crypto.getRandomValues(random);
+                onShowPlaces([candidates[Math.floor(random[0] / 4294967296 * candidates.length)]]);
+              }}>오늘은 여기! 무작위 선택 ↗</button>
             <button type="button" className="food-primary" disabled={!selected.length}
               onClick={() => onShowPlaces(results.filter((place) => selected.includes(place.venueId)).map(chosenMenu))}>
               지도에 표시 · {selected.length}곳 <span aria-hidden="true">↗</span>

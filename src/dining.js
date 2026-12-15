@@ -29,12 +29,13 @@ export const restaurantsById = new Map(restaurants.map((place) => [place.id, pla
 export const matchingTraits = (place, selected) => selected.filter((trait) => place.tags.includes(trait));
 export const won = (amount) => `${amount.toLocaleString('ko-KR')}원`;
 
-function specifications({ meal, area, budget, party, avoid }) {
+function specifications({ meal, area, budget, party, avoid, excludedMenus = [] }) {
   return [
     (place) => place.times.includes(meal),
     (place) => area === '전체' || place.area === area,
     (place) => place.price <= budget && place.capacity >= party,
     (place) => !avoid.some((tag) => place.avoid.includes(tag)),
+    (place) => !excludedMenus.includes(place.menu),
   ];
 }
 

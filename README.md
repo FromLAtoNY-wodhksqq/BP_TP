@@ -70,3 +70,7 @@ npm run build
 - 식사 스타일 · [Bibimbap, Kimchi, Jjigae, Banchan](https://commons.wikimedia.org/wiki/File:Korean.food-Bibimbap.Kimchi.Jjigae.Banchan.jpg), kk+, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)
 - 음식 종류·포만감·메뉴 형태·먹는 상황의 사진은 화면에 사용할 음식 참고 이미지로 생성했습니다.
 - 한글 글꼴은 [Gowun Dodum](https://fonts.google.com/specimen/Gowun+Dodum)을 사용합니다. [라이선스](src/fonts/GowunDodum-OFL.txt)를 포함했습니다.
+
+## 최근 식사와 제외 추천
+
+로그인한 뒤 내 식사 계획의 ‘먹었어요’를 누르면 최근 7일 식사 목록에 표시됩니다. 목록 아래 ‘최근 먹은 메뉴 빼고 추천’을 누르면 동일한 메뉴명을 가진 후보가 모든 식당에서 제외됩니다. 추천 창 상단에서 제외 조건을 끌 수 있습니다. 미래 계획은 완료할 수 없고 완료한 계획은 완료 취소 후 수정할 수 있습니다. 식사 날짜는 한국 시간을 기준으로 계산합니다.

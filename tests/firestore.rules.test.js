@@ -45,6 +45,18 @@ test('소유자 CRUD, 중복 방지, 타인·비로그인 거절', async (contex
   await assertFails(setDoc(doc(stranger, `users/${ownerId}/mealPlans/${plan.date}_dinner`), forged));
   await assertFails(updateDoc(doc(stranger, path), { note: '타인', updatedAt: serverTimestamp() }));
   await assertFails(deleteDoc(doc(stranger, path)));
+
+  await assertSucceeds(repo.complete(ownerId, plan.id, true));
+  assert.ok((await getDoc(ownerDoc)).data().completedAt);
+  await assert.rejects(repo.update(ownerId, { ...plan, note: '완료 후 수정' }));
+  await assertFails(updateDoc(ownerDoc, { restaurantId: 'twotto-roll', updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(stranger, path), { completedAt: serverTimestamp(), updatedAt: serverTimestamp() }));
+  await assertSucceeds(repo.complete(ownerId, plan.id, false));
+  await assertSucceeds(repo.update(ownerId, { ...plan, note: '완료 취소 후 수정' }));
+  const future = createMealPlan({ date: '2099-12-15', meal: '점심', restaurantId: 'twotto-roll' });
+  await assertSucceeds(repo.create(ownerId, future));
+  await assertFails(repo.complete(ownerId, future.id, true));
+  await assertSucceeds(repo.remove(ownerId, future.id));
   await assertSucceeds(repo.remove(ownerId, plan.id));
   assert.equal((await getDoc(ownerDoc)).exists(), false);
 });

@@ -305,3 +305,17 @@ button:focus-visible { outline: 2px solid #e9c98e; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   .place-pin--result { animation: none; }
 }
+
+.dining-place-popup .maplibregl-popup-content {
+  padding: 20px 22px 17px;
+  border-radius: 20px;
+  background: #f9f5eb;
+  border: 1px solid #d9d5c6;
+  box-shadow: 0 12px 35px #10190e35;
+  font-family: inherit;
+}
+.dining-place-popup strong { display: block; padding-right: 12px; font-size: 19px; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+.dining-place-popup small { font-size: 13px; line-height: 1.5; }
+.dining-place-popup .maplibregl-popup-close-button { top: 5px; right: 7px; font-size: 22px; border-radius: 50%; }
+.place-distance { margin: 14px 0 8px; font-size: 14px; color: #45513b; line-height: 1.5; }
+.place-locate { padding: 7px 12px; border: 1px solid #b9bea8; border-radius: 999px; color: #34422d; background: #e9eddf; font: inherit; font-size: 13px; }

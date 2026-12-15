@@ -528,3 +528,24 @@
   min-height: 36px; border: 1px solid #77755e55; background: #f9f7ef; color: #211f19; border-radius: 999px; padding: 5px 10px; font: inherit;
 }
 .plan-form input, .plan-form select { font-size: 16px; }
+
+.random-choice { background: #eee3d1; color: #433824; }
+@media (max-width: 670px) {
+  .trait-results > .trait-footer { flex-wrap: wrap; }
+  .random-choice { flex: 1; }
+}
+
+.recent-meals { padding: 18px; margin-bottom: 20px; border: 1px solid #d4d8c6; border-radius: 20px; background: #f6f7ee; }
+.recent-meals-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.recent-meals h2 { margin: 0; font-size: 22px; }
+.recent-meals-heading > span, .recent-meals time { color: #727761; font-size: 12px; white-space: nowrap; }
+.recent-meals ul { list-style: none; padding: 0; margin: 10px 0 17px; display: grid; }
+.recent-meals li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #dde0d0; }
+.recent-meals li > span { display: grid; gap: 3px; }
+.recent-meals strong { font-size: 17px; }
+.recent-meals small { color: #6c705e; font-size: 13px; }
+.recent-exclusion[aria-pressed="true"] { background: #dfeaaf; color: #25321f; }
+@media (max-width: 670px) {
+  .trait-header { grid-template-columns: 1fr; }
+  .trait-actions { justify-self: start; flex-wrap: wrap; }
+}

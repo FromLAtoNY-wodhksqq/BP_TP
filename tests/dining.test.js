@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { initialConditions, matchingTraits, otherMenus, restaurants, restaurantsById, searchRestaurants, toggleTrait, traitGroups } from '../src/dining.js';
 import { diningFlow, initialDiningFlow } from '../src/diningFlow.js';
-import { createMealPlan, mealPlanCommands } from '../src/mealPlan.js';
+import { createMealPlan, mealPlanCommands, recentMeals } from '../src/mealPlan.js';
 import { diningVenues } from '../src/menuCatalog.js';
 import { criterionSlots } from '../src/criterionLayout.js';
 
@@ -137,4 +137,25 @@ test('식사 계획이 같은 날짜·식사에서 동일한 키를 쓰고 유�
   assert.throws(() => createMealPlan({ ...input, meal: '저녁' }), /식사 시간/);
   const repository = { create: (user, data) => ({ user, data }) };
   assert.deepEqual(await mealPlanCommands.create(input).execute(repository, 'owner'), { user: 'owner', data: createMealPlan(input) });
+});
+
+test('최근 식사는 한국 날짜 기준 7일의 완료 기록만 포함하고 동일 메뉴명을 다른 식당에서도 제외한다', () => {
+  const date = '2026-12-15';
+  const complete = { completedAt: { seconds: 1 }, meal: '점심', restaurantId: 'twotto-roll' };
+  const records = [
+    { ...complete, date: '2026-12-09' },
+    { ...complete, date: '2026-12-08' },
+    { ...complete, date: '2026-12-16' },
+    { ...complete, date, completedAt: null },
+    { ...complete, date, completedAt: undefined },
+    { ...complete, date, meal: '저녁' },
+  ];
+  const recent = recentMeals(records, date);
+  assert.deepEqual(recent.map((plan) => plan.date), [date, '2026-12-09']);
+  const excludedMenus = ['채소 김밥'];
+  const conditions = { ...initialConditions, excludedMenus };
+  const results = searchRestaurants(conditions);
+  assert.ok(results.length > 0);
+  assert.ok(results.every((place) => place.menu !== '채소 김밥'));
+  for (const result of results) assert.ok(otherMenus(result, conditions).every((menu) => !excludedMenus.includes(menu.menu)));
 });

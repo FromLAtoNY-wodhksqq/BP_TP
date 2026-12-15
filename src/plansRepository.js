@@ -23,7 +23,15 @@ export function createPlansRepository(db) {
       });
     },
     update(uid, { id, restaurantId, note }) {
-      return updateDoc(entry(uid, id), { restaurantId, note, updatedAt: serverTimestamp() });
+      return runTransaction(db, async (transaction) => {
+        const target = entry(uid, id);
+        const snapshot = await transaction.get(target);
+        if (!snapshot.exists() || snapshot.data().completedAt) throw new Error('완료 기록을 취소한 뒤 계획을 수정해 주세요.');
+        transaction.update(target, { restaurantId, note, updatedAt: serverTimestamp() });
+      });
+    },
+    complete(uid, id, completed) {
+      return updateDoc(entry(uid, id), { completedAt: completed ? serverTimestamp() : null, updatedAt: serverTimestamp() });
     },
     remove(uid, id) {
       return deleteDoc(entry(uid, id));

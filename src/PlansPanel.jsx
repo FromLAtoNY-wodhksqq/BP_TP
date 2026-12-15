@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import Modal from './Modal.jsx';
 import { db, firebaseStatus, mealAuth } from './firebaseClient.js';
 import { createPlansRepository } from './plansRepository.js';
-import { mealPlanCommands, seoulToday } from './mealPlan.js';
+import { mealPlanCommands, recentMeals, seoulToday } from './mealPlan.js';
 import { meals, restaurants, restaurantsById } from './dining.js';
 
 const repository = db && createPlansRepository(db);
@@ -23,7 +23,7 @@ function explain(error) {
   return '요청을 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
 }
 
-export default function PlansPanel({ onClose, initialChoice }) {
+export default function PlansPanel({ onClose, initialChoice, onRecommend }) {
   const [user, setUser] = useState(undefined);
   const [read, setRead] = useState(empty);
   const [retry, setRetry] = useState(0);
@@ -108,6 +108,18 @@ export default function PlansPanel({ onClose, initialChoice }) {
             }
           }}>로그아웃</button>
         </div>
+        <section className="recent-meals" aria-label="최근 먹은 메뉴">
+          <div className="recent-meals-heading"><h2>최근 먹은 메뉴</h2><span>최근 7일</span></div>
+          {read.loading || read.uid !== user.uid ? <p role="status">식사 기록을 불러오는 중…</p>
+            : read.error ? <p role="alert">{read.error}</p>
+              : recentMeals(plans).length ? <ul>{recentMeals(plans).map((plan) => {
+                const place = restaurantsById.get(plan.restaurantId);
+                return <li key={plan.id}><span><strong>{place?.menu ?? '메뉴 정보 없음'}</strong><small>{place?.name}</small></span>
+                  <time>{plan.date.slice(5)} · {plan.meal}</time></li>;
+              })}</ul> : <p>계획에서 ‘먹었어요’를 누르면 여기에 기록돼요.</p>}
+          <button type="button" className="food-primary" disabled={busy || read.loading || Boolean(read.error) || read.uid !== user.uid}
+            onClick={onRecommend}>최근 먹은 메뉴 빼고 추천 ↗</button>
+        </section>
         {draft ? (
           <form className="plan-form" onSubmit={submitPlan}>
             <h2>{draft.id ? '식사 계획 수정' : '식사 계획 저장'}</h2>
@@ -145,7 +157,7 @@ export default function PlansPanel({ onClose, initialChoice }) {
             const place = restaurantsById.get(plan.restaurantId);
             return (
               <article key={plan.id}>
-                <p><small>{plan.date} · {plan.meal}</small><strong>{place?.menu ?? '메뉴 정보 없음'}</strong>{plan.note && <span>{plan.note}</span>}</p>
+                <p><small>{plan.date} · {plan.meal}{plan.completedAt ? ' · 식사 완료' : ''}</small><strong>{place?.menu ?? '메뉴 정보 없음'}</strong>{plan.note && <span>{plan.note}</span>}</p>
                 <div className="plan-buttons">
                   {removeId === plan.id ? (
                     <>
@@ -154,7 +166,11 @@ export default function PlansPanel({ onClose, initialChoice }) {
                     </>
                   ) : (
                     <>
-                      <button className="plain-button" type="button" disabled={busy} onClick={() => {
+                      <button className="plain-button" type="button" disabled={busy || plan.date > seoulToday()} onClick={() =>
+                        perform(() => repository.complete(user.uid, plan.id, !plan.completedAt),
+                          plan.completedAt ? '식사 완료 기록을 취소했습니다.' : '최근 먹은 메뉴에 기록했습니다.')
+                      }>{plan.completedAt ? '완료 취소' : '먹었어요'}</button>
+                      <button className="plain-button" type="button" disabled={busy || Boolean(plan.completedAt)} onClick={() => {
                         setDraft(plan); setRemoveId(null); setFeedback(null);
                       }}>수정</button>
                       <button className="plain-button" type="button" disabled={busy} onClick={() => setRemoveId(plan.id)}>삭제</button>

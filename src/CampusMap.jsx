@@ -41,7 +41,44 @@ function addPlace(map, place, rank) {
     content.append(note);
   }
 
-  const popup = new Popup({ offset: 17, closeButton: false, maxWidth: '220px' }).setDOMContent(content);
+  const distance = document.createElement('p');
+  distance.className = 'place-distance';
+  const locate = document.createElement('button');
+  locate.className = 'place-locate';
+  locate.type = 'button';
+  locate.textContent = '내 위치에서 거리 보기';
+  let busy = false;
+  function measure() {
+    if (busy) return;
+    if (!navigator.geolocation) {
+      distance.textContent = '이 브라우저는 위치 확인을 지원하지 않아요.';
+      return;
+    }
+    busy = true;
+    locate.disabled = true;
+    distance.textContent = '현재 위치를 확인하고 있어요…';
+    navigator.geolocation.getCurrentPosition(({ coords }) => {
+      const radians = Math.PI / 180;
+      const lat1 = coords.latitude * radians;
+      const lat2 = place.point[1] * radians;
+      const dLat = lat2 - lat1;
+      const dLon = (place.point[0] - coords.longitude) * radians;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+      const meters = 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a)));
+      distance.textContent = '직선거리 약 ' + (meters < 1000 ? Math.round(meters / 10) * 10 + 'm' : (meters / 1000).toFixed(1) + 'km')
+        + (place.fictional ? ' · 시연용 위치 기준' : '');
+      busy = false;
+      locate.disabled = false;
+    }, (error) => {
+      distance.textContent = error.code === 1 ? '위치 권한을 허용하면 거리를 볼 수 있어요.' : '현재 위치를 확인할 수 없어요. 다시 시도해 주세요.';
+      busy = false;
+      locate.disabled = false;
+    }, { timeout: 12000, maximumAge: 60000 });
+  }
+  locate.addEventListener('click', measure);
+  content.append(distance, locate);
+  const popup = new Popup({ offset: 20, closeButton: true, maxWidth: '290px', className: 'dining-place-popup' }).setDOMContent(content);
+  popup.on('open', measure);
   return new Marker({ element: button }).setLngLat(place.point).setPopup(popup).addTo(map);
 }
 
