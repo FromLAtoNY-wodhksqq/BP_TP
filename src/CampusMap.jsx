@@ -77,6 +77,14 @@ function addPlace(map, place, rank) {
   }
   locate.addEventListener('click', measure);
   content.append(distance, locate);
+  const naver = document.createElement('a');
+  naver.className = 'place-naver';
+  const query = place.fictional ? `전북대 ${place.cuisine || ''} ${place.menu || '식당'}` : `전주 ${place.name}`;
+  naver.href = `https://map.naver.com/p/search/${encodeURIComponent(query)}`;
+  naver.target = '_blank';
+  naver.rel = 'noopener noreferrer';
+  naver.textContent = place.fictional ? '네이버 지도에서 비슷한 식당 찾기 ↗' : '네이버 지도에서 식당 찾기 ↗';
+  content.append(naver);
   const popup = new Popup({ offset: 20, closeButton: true, maxWidth: '290px', className: 'dining-place-popup' }).setDOMContent(content);
   popup.on('open', measure);
   return new Marker({ element: button }).setLngLat(place.point).setPopup(popup).addTo(map);

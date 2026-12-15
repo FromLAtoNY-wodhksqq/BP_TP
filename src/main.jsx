@@ -73,7 +73,7 @@ function App() {
       {!introActive && <DiningPanel open={overlay === 'dining'} onClose={() => setOverlay(null)}
         onShowPlaces={showPlaces} onPlans={() => openPlans()}
         excludedMenus={excludedMenus} excludeRecent={excludeRecent && recentReady}
-        recentReady={recentReady} onExcludeRecent={setExcludeRecent} recommendRequest={recommendRequest}
+        recentReady={recentReady} onExcludeRecent={setExcludeRecent} recommendRequest={recommendRequest} signedIn={Boolean(account)}
         onSave={(place, meal) => openPlans({ restaurantId: place.id, meal })} />}
       {!introActive && overlay === 'plans' && (
         <Suspense fallback={<Modal open onClose={closePlans} labelId="plans-loading" className="plans-panel"><p id="plans-loading" className="plans-content" role="status">식사 계획을 여는 중…</p></Modal>}>
@@ -90,7 +90,7 @@ function App() {
           <button ref={launch} type="button" onClick={() => setOverlay('dining')}>
             {mappedPlaces.length ? '추천 다시 열기' : '식당 추천 열기'} <span aria-hidden="true">↗</span>
           </button>
-          <button type="button" onClick={() => openPlans()}>내 식사 계획</button>
+          <button type="button" onClick={() => openPlans()}>{account ? '내 식사 기록' : '로그인'}</button>
         </div>
       )}
     </>

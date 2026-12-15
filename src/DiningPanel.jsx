@@ -105,12 +105,12 @@ function MenuResult({ menu, selected, conditions, onToggle, onChange, onSave }) 
   );
 }
 
-export default function DiningPanel({ open, onClose, onShowPlaces, onSave, onPlans, excludedMenus = [], excludeRecent = false, recentReady = false, onExcludeRecent, recommendRequest = 0 }) {
+export default function DiningPanel({ open, onClose, onShowPlaces, onSave, onPlans, excludedMenus = [], excludeRecent = false, recentReady = false, onExcludeRecent, recommendRequest = 0, signedIn = false }) {
   const [filters, setFilters] = useState(initialConditions);
   const [flow, dispatch] = useReducer(diningFlow, initialDiningFlow);
   const [menuChoices, setMenuChoices] = useState({});
   const [visibleCount, setVisibleCount] = useState(resultsPerPage);
-  const [motion, setMotion] = useState(true);
+  const motion = true;
   const [pendingCriterion, setPendingCriterion] = useState(null);
   const heading = useRef(null);
   const { stage, criteria, traits, selected } = flow;
@@ -179,8 +179,7 @@ export default function DiningPanel({ open, onClose, onShowPlaces, onSave, onPla
         <div className="trait-actions">
           {recentReady && <button type="button" className="recent-exclusion" aria-pressed={excludeRecent}
             onClick={() => onExcludeRecent(!excludeRecent)}>{excludeRecent ? '최근 7일 메뉴 제외 ✓' : '최근 메뉴 제외'}</button>}
-          {stage === 'criteria' && <button type="button" className="motion-toggle" onClick={() => setMotion(!motion)}>{motion ? '움직임 멈춤' : '움직임 켜기'}</button>}
-          <button type="button" onClick={() => { setPendingCriterion(null); onPlans(); }}>내 식사 계획</button>
+          <button type="button" onClick={() => { setPendingCriterion(null); onPlans(); }}>{signedIn ? '내 식사 기록' : '로그인'}</button>
           <button type="button" className="round-close" aria-label="추천 창 닫기" onClick={close}>×</button>
         </div>
       </header>

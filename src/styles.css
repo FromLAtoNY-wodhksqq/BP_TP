@@ -319,3 +319,6 @@ button:focus-visible { outline: 2px solid #e9c98e; outline-offset: 3px; }
 .dining-place-popup .maplibregl-popup-close-button { top: 5px; right: 7px; font-size: 22px; border-radius: 50%; }
 .place-distance { margin: 14px 0 8px; font-size: 14px; color: #45513b; line-height: 1.5; }
 .place-locate { padding: 7px 12px; border: 1px solid #b9bea8; border-radius: 999px; color: #34422d; background: #e9eddf; font: inherit; font-size: 13px; }
+.place-naver { display: block; margin-top: 12px; padding: 10px 12px; border-radius: 12px; color: #fff; background: #237744; text-decoration: none; font-size: 14px; text-align: center; line-height: 1.5; }
+.place-naver:hover { background: #195f34; }
+.place-naver:focus-visible { outline: 2px solid #237744; outline-offset: 3px; }
