@@ -4,6 +4,8 @@
 
 과제 보고서는 [docs/report.pdf](docs/report.pdf)에 있습니다.
 
+JCloud 배포 사이트: [http://113.198.66.75:21218/](http://113.198.66.75:21218/)
+
 ## 실행
 
 Node.js 24와 Java 21 이상을 준비합니다. 두 터미널에서 같은 프로젝트 디렉터리를 사용합니다.
@@ -44,6 +46,10 @@ npm run build
 - 계획 경로 · `users/{uid}/mealPlans/{YYYY-MM-DD}_{lunch|dinner}`
 
 ## Firebase 및 JCloud
+
+현재 배포 주소는 **[http://113.198.66.75:21218/](http://113.198.66.75:21218/)** 입니다. JCloud의 기존 포트 포워딩으로 외부 `21218`번 포트가 인스턴스 `10.0.1.218`의 HTTP `80`번 포트에 연결되고, Nginx가 프로덕션 빌드를 제공합니다. 임시 터널을 거치지 않으며 SSH 터미널을 닫아도 서비스가 유지됩니다. 채점 기간 동안 JCloud 인스턴스는 실행 상태로 유지합니다.
+
+2026년 12월 16일 외부 HTTP 요청에서 배포 HTML이 로컬 빌드와 일치하고 JavaScript·CSS가 정상 응답하는지 확인했습니다. HTTP 접속에서는 브라우저의 현재 위치 권한이 제한될 수 있어 내 위치 기반 거리 안내는 사용할 수 없을 수 있습니다. 테스트 계정과 비밀번호는 공개 저장소에 올리지 않고 LMS 제출란에 제공합니다.
 
 1. 과제용 Firebase 프로젝트에서 웹 앱과 Firestore 데이터베이스를 생성합니다.
 2. `.env.example`을 `.env.jcloud.local`로 복사하고 Firebase 웹 앱 설정을 입력합니다. `VITE_USE_FIREBASE_EMULATORS=false`를 사용합니다. 이 설정은 로컬 개발 에뮬레이터에 영향을 주지 않습니다.
